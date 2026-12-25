@@ -23,7 +23,7 @@ To remove the ZIP version, close the browser tab and delete the extracted folder
 - Choose an English/Hindi or English/Arabic example, or edit the labels. Choosing an example replaces both labels and resets their directions.
 - Set a shared width of 80–400 CSS pixels with the slider or number field. The text width shown beside **Box width** excludes the border and padding.
 - Set font size (8–64 px) and side and vertical padding (0–32 px per edge) for all four previews. Open **Advanced typography** to choose a font family and weight. **Reset style** keeps your labels, directions and box width.
-- To see the effect of padding, try “Test” at 80 px with 18 px monospace text. Increasing side padding from 0 to 28 px leaves only 22 px for text. **Wraps** means the label takes multiple lines. **Overflows** means even wrapping leaves text outside the box. **Truncated** applies to the single-line version.
+- To see the effect of padding, try “Test” at 80 px with 18 px monospace text. Increasing side padding from 0 to 28 px leaves little room for text. **Wraps** means the label takes multiple lines. **Overflows** means even wrapping leaves text outside the box. **Truncated** applies to the single-line version.
 - Choose LTR or RTL for each label. Hindi uses LTR. In RTL, the ellipsis appears on the left.
 - On narrow screens, the panels stack. Scroll inside a preview when its box is wider than the available space. You can also focus a scrollable preview and use the arrow keys.
 
