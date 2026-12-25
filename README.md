@@ -2,6 +2,8 @@
 
 Compare an original UI label and its translation at the same width. The wrap preview counts lines and flags text that is too wide to wrap. The single-line preview shows an ellipsis when text is cut off.
 
+This README describes the current development version on `main`. Copy preview summary was added after the v0.2.0 tag. For release-specific features, see the release notes.
+
 ## Download and open
 
 The [latest release](https://github.com/karan873/label-lantern/releases/latest) includes a portable ZIP and an optional unsigned Windows installer. For the ZIP, extract all files and open `index.html`. Windows may warn about the installer. You can use the ZIP without installing anything.
