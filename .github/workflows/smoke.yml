@@ -7,6 +7,10 @@ permissions:
 
 jobs:
   smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [edge, firefox]
     runs-on: windows-2025
     timeout-minutes: 5
     steps:
@@ -14,10 +18,16 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install the CI driver for the runner's Edge browser
+      - name: Install the CI browser driver
         run: npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright-core@1.62.1
 
+      - name: Install the matching Playwright Firefox build
+        if: matrix.browser == 'firefox'
+        run: node node_modules/playwright-core/cli.js install firefox
+
       - name: Run the existing smoke checks offline at desktop and mobile widths
+        env:
+          BROWSER: ${{ matrix.browser }}
         shell: bash
         run: |
           node --check app.js
@@ -26,10 +36,12 @@ jobs:
           import assert from 'node:assert/strict';
           import { readFileSync } from 'node:fs';
           import { pathToFileURL } from 'node:url';
-          import { chromium } from 'playwright-core';
+          import { chromium, firefox } from 'playwright-core';
 
           const smoke = readFileSync('tests/smoke.js', 'utf8');
-          const browser = await chromium.launch({ channel: 'msedge' });
+          const browser = process.env.BROWSER === 'firefox'
+            ? await firefox.launch()
+            : await chromium.launch({ channel: 'msedge' });
           try {
             for (const width of [1366, 320]) {
               console.log(`Checking ${width}px`);
