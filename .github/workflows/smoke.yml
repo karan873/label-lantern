@@ -1,0 +1,55 @@
+name: Browser smoke tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Install the CI driver for the runner's Edge browser
+        run: npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright-core@1.62.1
+
+      - name: Run the existing smoke checks offline at desktop and mobile widths
+        shell: bash
+        run: |
+          node --check app.js
+          node --check tests/smoke.js
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          import { pathToFileURL } from 'node:url';
+          import { chromium } from 'playwright-core';
+
+          const smoke = readFileSync('tests/smoke.js', 'utf8');
+          const browser = await chromium.launch({ channel: 'msedge' });
+          try {
+            for (const width of [1366, 320]) {
+              console.log(`Checking ${width}px`);
+              const page = await browser.newPage({ offline: true, viewport: { width, height: 900 } });
+              const errors = [];
+              let passed = false;
+              page.on('pageerror', error => errors.push(error.message));
+              page.on('console', message => {
+                if (message.type() === 'error') errors.push(message.text());
+                if (message.text().startsWith('Label Lantern checks passed.')) passed = true;
+              });
+              await page.goto(pathToFileURL('index.html').href);
+              // The smoke script ends in an async IIFE. Await its result so rejections fail CI.
+              await page.evaluate(smoke);
+              assert.deepEqual(errors, []);
+              assert.ok(passed, 'Smoke checks did not report success');
+              await page.close();
+              console.log(`Passed ${width}px`);
+            }
+          } finally {
+            await browser.close();
+          }
+          NODE
