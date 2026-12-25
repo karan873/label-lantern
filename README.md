@@ -27,6 +27,12 @@ To remove the ZIP version, close the browser tab and delete the extracted folder
 
 The previews use local fonts. If the chosen font, weight or characters are unavailable, the browser can substitute another font or weight. Line breaks and fit can vary across browsers, devices, and the UI you are checking.
 
+## Share a preview
+
+Choose **Copy preview summary** below the previews. The plain text includes both labels and directions, the box and available text widths, font settings, padding, and the wrap and single-line results you see. It reports the selected font, which may differ from the fallback font used by your browser.
+
+If the browser blocks clipboard access, the summary appears selected in a read-only field. Use Ctrl+C, Command+C or your device’s Copy command. Review both labels before pasting into an issue or discussion. The app never sends the summary anywhere. After editing the preview, copy again for updated results.
+
 ## Contribute and test
 
 Keep the app usable from `index.html` with its local CSS and JavaScript. With Node.js and Git available, run `node --check app.js`, `node --check tests/smoke.js`, and `git diff --check`.

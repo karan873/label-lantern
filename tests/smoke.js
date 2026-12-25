@@ -146,6 +146,58 @@
     }
   }
 
+  // Never read or overwrite the user's clipboard when running these checks.
+  const clipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+  const mockClipboard = (value) => Object.defineProperty(navigator, "clipboard", { configurable: true, value });
+  const copy = find("#copy-summary");
+  const fallback = find("#summary-text");
+  const status = find("#copy-status");
+  try {
+    let copied;
+    mockClipboard({ writeText: async (text) => { copied = text; } });
+    await change("#font-family", "monospace", "change");
+    await change("#font-size", "18");
+    await change("#font-weight", "700", "change");
+    await change("#padding-x", "12");
+    await change("#padding-y", "4");
+    await change("#width-number", "120", "change");
+    await change("#original-text", "<Save>");
+    check(copied === undefined && fallback.hidden, "Editing must not copy or expose a summary.");
+
+    // Copy in the same frame as a change that makes the translation truncate.
+    const label = find("#translation-text");
+    label.value = "إدارة إعدادات الحساب";
+    label.dispatchEvent(new Event("input", { bubbles: true }));
+    copy.click();
+    await settled();
+    check(fit(translation) === "Truncated" && copied === [
+      "Label Lantern",
+      "Box: 120 px · Available text width: 94 px",
+      "Font: Monospace, 18px, weight 700",
+      "Padding per side: 12px horizontal, 4px vertical",
+      "", "Original (LTR): <Save>",
+      `Wrap: ${wrap(original)} · Single line: ${fit(original)}`,
+      "", `Translation (RTL): ${label.value}`,
+      `Wrap: ${wrap(translation)} · Single line: ${fit(translation)}`,
+    ].join("\n"), "Copy should include both labels and their latest settings and results.");
+    check(fallback.hidden && status.textContent.includes("copied"), "Successful copy should be announced.");
+
+    for (const api of [undefined, { writeText: async () => { throw new Error("Access denied"); } }]) {
+      mockClipboard(api);
+      copy.click();
+      await settled();
+      check(!fallback.hidden && fallback.readOnly && fallback.value === copied &&
+        document.activeElement === fallback && fallback.selectionStart === 0 &&
+        fallback.selectionEnd === copied.length && status.textContent.includes("selected"),
+        "Unavailable or rejected clipboard access should select the entire summary for manual copying.");
+    }
+    await change("#original-text", "");
+    check(fallback.hidden && !fallback.value && !status.textContent, "Edits should clear stale copy feedback.");
+  } finally {
+    if (clipboard) Object.defineProperty(navigator, "clipboard", clipboard);
+    else delete navigator.clipboard;
+  }
+
   if (failures.length) throw new Error(failures.join("\n"));
   console.info("Label Lantern checks passed. Reload to restore the starting example.");
 })();

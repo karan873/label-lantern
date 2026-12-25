@@ -39,6 +39,9 @@ const textWidthHint = document.querySelector("#text-width");
 const styleControls = document.querySelectorAll(".style-controls input, .style-controls select");
 const scrollHint = document.querySelector("#scroll-hint");
 const announcements = document.querySelector("#announcements");
+const copyStatus = document.querySelector("#copy-status");
+const summaryText = document.querySelector("#summary-text");
+let summaryRevision = 0;
 
 const panels = Array.from(document.querySelectorAll("[data-panel]"), (card) => ({
   name: card.querySelector("h2").textContent,
@@ -124,6 +127,50 @@ function measurePreviews() {
 function queueMeasurement() {
   if (!previewFrame) {
     previewFrame = requestAnimationFrame(measurePreviews);
+  }
+}
+
+function previewSummary() {
+  // Flush edits before the next frame while retaining the click's clipboard permission.
+  cancelAnimationFrame(previewFrame);
+  measurePreviews();
+  const style = workspace.style;
+  const family = document.querySelector("#font-family").selectedOptions[0].textContent;
+  const lines = [
+    "Label Lantern",
+    `Box: ${range.value} px · Available text width: ${original.ellipsis.clientWidth} px`,
+    `Font: ${family}, ${style.getPropertyValue("--font-size")}, weight ${style.getPropertyValue("--font-weight")}`,
+    `Padding per side: ${style.getPropertyValue("--padding-x")} horizontal, ${style.getPropertyValue("--padding-y")} vertical`,
+  ];
+  for (const panel of panels) {
+    lines.push("", `${panel.name} (${panel.input.dir.toUpperCase()}): ${panel.input.value}`,
+      `Wrap: ${panel.wrapStatus.textContent} · Single line: ${panel.ellipsisStatus.textContent}`);
+  }
+  return lines.join("\n");
+}
+
+function clearSummary() {
+  summaryRevision++;
+  copyStatus.textContent = "";
+  summaryText.hidden = true;
+  summaryText.value = "";
+}
+
+async function copySummary() {
+  clearSummary();
+  const revision = summaryRevision;
+  const summary = previewSummary();
+  try {
+    await navigator.clipboard.writeText(summary);
+    if (revision === summaryRevision) copyStatus.textContent = "Preview summary copied.";
+  } catch {
+    // A local file may have no clipboard API, or the user may decline access.
+    if (revision !== summaryRevision) return;
+    copyStatus.textContent = "Copy unavailable. Use your device’s Copy command on the selected text.";
+    summaryText.value = summary;
+    summaryText.hidden = false;
+    summaryText.focus();
+    summaryText.select();
   }
 }
 
@@ -227,9 +274,13 @@ const styleDefaults = Array.from(styleControls, (control) => {
 });
 
 function resetStyle() {
+  clearSummary();
   styleDefaults.forEach((restore) => restore());
 }
 
+document.querySelector("#copy-summary").addEventListener("click", copySummary);
+workspace.addEventListener("input", clearSummary);
+workspace.addEventListener("change", clearSummary);
 document.querySelector("#reset-style").addEventListener("click", resetStyle);
 window.addEventListener("resize", queueMeasurement);
 exampleSelect.value = "0";
