@@ -1,0 +1,110 @@
+"use strict";
+
+(async () => {
+  const find = (selector) => document.querySelector(selector);
+  const settled = () => new Promise((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(resolve));
+  });
+
+  async function change(selector, value, event = "input") {
+    const control = find(selector);
+    control.value = value;
+    control.dispatchEvent(new Event(event, { bubbles: true }));
+    await settled();
+  }
+
+  const failures = [];
+  function check(condition, message) {
+    if (!condition) failures.push(message);
+  }
+
+  function checkWidth(expected) {
+    const boxes = [...document.querySelectorAll(".sample-box")];
+    check(boxes.length === 4 && boxes.every((box) => box.getBoundingClientRect().width === expected),
+      `All four boxes should be ${expected} px wide.`);
+    check(Number(find("#width-number").value) === expected && Number(find("#width-range").value) === expected,
+      `Both width controls should read ${expected} px.`);
+  }
+
+  const panels = [...document.querySelectorAll("[data-panel]")];
+  const original = panels[0];
+  const translation = panels[1];
+  const wrap = (panel) => panel.querySelector("[data-wrap-status]").textContent;
+  const fit = (panel) => panel.querySelector("[data-ellipsis-status]").textContent;
+
+  await change("#width-range", "80");
+  checkWidth(80);
+  await change("#original-text", "W".repeat(80));
+  check(Number.parseInt(wrap(original), 10) > 1 && fit(original) === "Truncated",
+    "A long unbroken label should wrap and truncate at 80 px.");
+
+  for (const [text, description] of [
+    ["", "Blank input"], [" \t ", "Collapsible whitespace"], ["\u200b", "A zero-width space"], ["\ufe0f", "A variation selector alone"],
+  ]) {
+    await change("#original-text", text);
+    check(wrap(original) === "Empty" && fit(original) === "Empty", `${description} should be empty.`);
+  }
+  await change("#original-text", "\u00a0".repeat(40));
+  check(Number.parseInt(wrap(original), 10) > 1 && fit(original) === "Truncated",
+    "Nonbreaking spaces take up room and should wrap and truncate.");
+
+  await change("#original-text", "क्".repeat(25) + "क");
+  const wrapPreview = original.querySelector(".sample-wrap");
+  if (wrapPreview.scrollWidth > wrapPreview.clientWidth) {
+    check(wrap(original).includes("Overflows") && getComputedStyle(wrapPreview).overflowX === "clip",
+      "An unbreakable grapheme should stay inside the box and report overflow.");
+  }
+
+  const arabic = [...find("#example").options].find((option) => option.textContent.endsWith("Arabic"));
+  await change("#example", arabic.value, "change");
+  for (const [selector, panel, mark, label] of [
+    ["#original-text", original, "\u0301", "Original"],
+    ["#translation-text", translation, "\u0651", "Translation"],
+  ]) {
+    await change(selector, mark);
+    check(wrap(panel) !== "Empty" && fit(panel) !== "Empty" &&
+      find("#announcements").textContent.includes(`${label}:`),
+      `${label}: a visible combining mark should have preview statuses and a fit announcement.`);
+  }
+  await change("#translation-text", "إعدادات الحساب ".repeat(10));
+  check(fit(translation) === "Truncated" && getComputedStyle(translation.querySelector(".sample-ellipsis")).direction === "rtl",
+    "A long Arabic label should truncate in RTL at 80 px.");
+
+  await change("#width-number", "79", "change");
+  checkWidth(80);
+  await change("#width-number", "450", "change");
+  checkWidth(400);
+  await change("#original-text", "A");
+  await change("#translation-text", "ب");
+  check(fit(original) === "Fits" && fit(translation) === "Fits", "Short LTR and RTL labels should fit at 400 px.");
+
+  const root = document.documentElement;
+  if (innerWidth >= 320 && innerWidth <= 375) {
+    const previousSize = root.style.fontSize;
+    const tracks = [...document.querySelectorAll(".preview-track")];
+    const [first, ...others] = tracks;
+    try {
+      for (const fontSize of ["200%", "40px"]) {
+        root.style.fontSize = fontSize;
+        await change("#width-range", "400");
+        checkWidth(400);
+        check(root.scrollWidth === root.clientWidth, `The page should reflow at a ${fontSize} root font size.`);
+        check(tracks.every((track) => track.scrollWidth > track.clientWidth && track.tabIndex === 0),
+          `Each wide preview should be keyboard-scrollable at a ${fontSize} root font size.`);
+
+        const firstPosition = first.scrollLeft;
+        const otherPositions = others.map((track) => track.scrollLeft);
+        first.scrollLeft = firstPosition ? 0 : 40;
+        check(first.scrollLeft !== firstPosition && others.every((track, index) => track.scrollLeft === otherPositions[index]),
+          `Scrolling a preview should leave the others in place at a ${fontSize} root font size.`);
+        first.scrollLeft = firstPosition;
+      }
+    } finally {
+      root.style.fontSize = previousSize;
+      await change("#width-range", "400");
+    }
+  }
+
+  if (failures.length) throw new Error(failures.join("\n"));
+  console.info("Label Lantern checks passed. Reload to restore the starting example.");
+})();

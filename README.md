@@ -1,31 +1,38 @@
 # Label Lantern
 
-Label Lantern compares an original UI label and its translation at the same width. Each label has a wrapping preview with a line count and a single-line preview that shows an ellipsis when the text is truncated.
+Compare an original UI label and its translation at the same width. The wrap preview counts lines and flags text that is too wide to wrap. The single-line preview shows an ellipsis when text is cut off.
 
-## Run locally
+## Download and open
 
-Open `index.html` in a modern browser with JavaScript enabled. You can double-click the file or run this from the project folder in PowerShell.
+1. On the [GitHub repository](https://github.com/karan873/label-lantern), open **Code** and choose **Download ZIP**.
+2. Extract the ZIP. On Windows, right-click the ZIP and choose **Extract All**.
+3. Open `index.html` inside the extracted folder in a browser with JavaScript enabled.
 
-```powershell
-Start-Process .\index.html
+Label Lantern runs directly from the file. It needs no installation, server, or build step. The app makes no network requests and keeps edits in the tab until you reload.
+
+To remove Label Lantern, close its browser tab and delete the extracted folder. You can delete the downloaded ZIP too.
+
+## Use the previews
+
+- Choose an English/Hindi or English/Arabic example, or edit the labels. Choosing an example replaces both labels and resets their directions.
+- Set a shared width of 80–400 CSS pixels, including the frame and padding. Use the slider or type a whole number.
+- Choose LTR or RTL for each label. Hindi uses LTR. In RTL, the ellipsis appears on the left.
+- On narrow screens, the panels stack. Scroll inside a preview when its box is wider than the available space. You can also focus a scrollable preview and use the arrow keys.
+
+The previews use system fonts and fixed styling. Line breaks and fit can vary across browsers, devices, and the UI you are checking.
+
+## Contribute and test
+
+Keep the app usable from `index.html` with its local CSS and JavaScript. With Node.js and Git available, run `node --check app.js`, `node --check tests/smoke.js`, and `git diff --check`.
+
+Open `index.html` and run the following command in the developer console.
+
+```js
+document.head.append(Object.assign(document.createElement("script"), { src: "tests/smoke.js" }));
 ```
 
-There is no installation, build step, or local server. The app makes no network requests, collects no analytics, and does not save input. Reloading restores the first example and its starting width.
+Repeat at a 320 px viewport to check that the page reflows and the previews scroll independently at 200% text size and with a 40 px root font. The checks edit the labels and width. Reload to restore the starting example.
 
-## Use the comparison
-
-1. Choose an English/Hindi or English/Arabic example, or edit the labels directly. Choosing an example replaces both labels and sets their text directions.
-2. Drag the width slider or enter a width from 80 to 400 CSS pixels. The width includes the preview frame and padding. Both labels and preview modes share it.
-3. Set each label to left-to-right (LTR) or right-to-left (RTL). Hindi uses LTR. The Arabic example shows RTL and places the ellipsis at the left edge when truncated.
-4. Compare the wrap line count with the single-line **Fits** or **Truncated** indicator. On narrow screens the panels stack. If the chosen box is wider than its preview area, scroll inside that preview to see the full box.
-
-The browser measures the rendered text using available system fonts. Fit can vary with the operating system, font availability, and browser settings.
-
-## Contribute
-
-- Edit `index.html` for the interface, `styles.css` for the layout and preview styles, and `app.js` for behavior and built-in examples. Keep the app dependency-free and usable from a local file.
-- With Node.js and Git available, run `node --check app.js` and `git diff --check` from the project folder.
-- In a browser, check that all four boxes visibly match at 80 and 400 px. At 80 px the notification example should show ellipses on the right and both single-line badges should read **Truncated**. At 400 px both badges should read **Fits**. Load the Arabic example and repeat the check, looking for the ellipsis on the left of the translation at 80 px.
-- Edit both labels and try an empty label and a long unbroken word. Check that line counts and truncation update as you drag the slider or type a width. Use Tab and arrow keys to try the slider and direction controls. At a narrow viewport, try 400 px and confirm the preview regions scroll independently while the page fits the screen. Reload with the browser offline to confirm the examples still work.
+For a manual check, use Tab and the arrow keys to reach and operate the controls. Try the Arabic example at 80 px, scroll a 400 px preview on a narrow screen, and reload with the browser offline.
 
 [MIT License](LICENSE)

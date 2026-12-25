@@ -50,34 +50,50 @@ const panels = Array.from(document.querySelectorAll("[data-panel]"), (card) => (
 const [original, translation] = panels;
 const tracks = document.querySelectorAll(".preview-track");
 const textRange = document.createRange();
+const inkContext = document.createElement("canvas").getContext("2d");
 const minWidth = Number(range.min);
 const maxWidth = Number(range.max);
 let width = Number(range.defaultValue);
 let previewFrame = 0;
+
+function hasVisibleInk(sample) {
+  const text = sample.textContent.trim();
+  if (!text) return false;
+
+  // A combining mark can paint ink without taking up any layout width.
+  const styles = getComputedStyle(sample);
+  inkContext.font = `${styles.fontStyle} ${styles.fontWeight} ${styles.fontSize} ${styles.fontFamily}`;
+  inkContext.direction = styles.direction;
+  const metrics = inkContext.measureText(text);
+  return metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight > 0;
+}
 
 function measurePreviews() {
   previewFrame = 0;
   const messages = [];
 
   for (const panel of panels) {
-    const isEmpty = panel.input.value.trim() === "";
     const lineHeight = parseFloat(getComputedStyle(panel.wrap).lineHeight);
     const lines = Math.round(panel.wrap.getBoundingClientRect().height / lineHeight);
+    const lineCount = lines === 1 ? "1 line" : `${lines} lines`;
 
-    // A DOM range measures the full text, including the part hidden by ellipsis.
+    // Measure the full single-line text after the browser collapses ordinary spaces.
     textRange.selectNodeContents(panel.ellipsis);
     const textWidth = textRange.getBoundingClientRect().width;
     const availableWidth = panel.ellipsis.getBoundingClientRect().width;
+    const isEmpty = textWidth === 0 && !hasVisibleInk(panel.ellipsis);
     const truncated = textWidth > availableWidth;
+    const wrapOverflows = panel.wrap.scrollWidth > panel.wrap.clientWidth;
 
-    panel.wrapStatus.textContent = isEmpty ? "Empty" : lines === 1 ? "1 line" : `${lines} lines`;
+    panel.wrapStatus.textContent = isEmpty ? "Empty" : wrapOverflows ? `${lineCount} · Overflows` : lineCount;
+    panel.wrapStatus.toggleAttribute("data-overflows", wrapOverflows);
     panel.ellipsisStatus.textContent = isEmpty ? "Empty" : truncated ? "Truncated" : "Fits";
     if (isEmpty) {
       delete panel.ellipsisStatus.dataset.fit;
       messages.push(`${panel.name} label is empty.`);
     } else {
       panel.ellipsisStatus.dataset.fit = String(!truncated);
-      messages.push(`${panel.name}: ${panel.wrapStatus.textContent} when wrapped. Single line ${truncated ? "is truncated" : "fits"}.`);
+      messages.push(`${panel.name}: ${lineCount} when wrapped${wrapOverflows ? ", with overflow" : ""}. Single line ${truncated ? "is truncated" : "fits"}.`);
     }
   }
 
