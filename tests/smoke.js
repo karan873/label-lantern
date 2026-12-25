@@ -34,6 +34,47 @@
 
   await change("#width-range", "80");
   checkWidth(80);
+  const samples = [...document.querySelectorAll(".sample")];
+  const typography = find(".advanced");
+  check(!typography.open, "Advanced typography should start collapsed.");
+  typography.querySelector("summary").click();
+  check(typography.open, "The advanced font controls should expand.");
+  await change("#original-text", "Test");
+  await change("#font-family", "monospace", "change");
+  await change("#font-size", "18");
+  await change("#font-weight", "700", "change");
+  typography.querySelector("summary").click();
+  await change("#padding-x", "0");
+  await change("#padding-y", "12");
+  check(samples.every((sample) => {
+    const style = getComputedStyle(sample);
+    return style.fontFamily.startsWith("monospace") && style.fontSize === "18px" &&
+      style.fontWeight === "700" && getComputedStyle(sample.parentElement).paddingTop === "12px";
+  }), "Style changes should apply to both previews of both labels.");
+  check(fit(original) === "Fits" && wrap(original) === "1 line" && find("#text-width").textContent === "78 px for text",
+    "A short label should fit with no side padding.");
+
+  await change("#padding-x", "28");
+  checkWidth(80);
+  check(samples.every((sample) => sample.clientWidth === 22) && find("#text-width").textContent === "22 px for text",
+    "Side padding should reduce text space without changing the box width.");
+  check(wrap(original).includes("Wraps") && fit(original) === "Truncated",
+    "Extra padding should trigger separate wrapping and truncation warnings.");
+  await change("#font-size", "100", "change");
+  await change("#padding-x", "-1", "change");
+  await change("#padding-y", "", "change");
+  check(find("#font-size").value === "64" && find("#padding-x").value === "0" && find("#padding-y").value === "12",
+    "Style fields should clamp out-of-range values and restore empty entries.");
+
+  find("#reset-style").click();
+  await settled();
+  checkWidth(80);
+  check(find("#original-text").value === "Test" && find("#example").value === "custom" &&
+    find("#font-family").value === "system-ui" && find("#font-weight").value === "400" &&
+    find("#font-size").value === "16" && find("#padding-x").value === "10" && find("#padding-y").value === "7" &&
+    fit(original) === "Fits" && wrap(original) === "1 line",
+    "Reset style should restore preview defaults without replacing labels or changing width.");
+
   await change("#original-text", "W".repeat(80));
   check(Number.parseInt(wrap(original), 10) > 1 && fit(original) === "Truncated",
     "A long unbroken label should wrap and truncate at 80 px.");
