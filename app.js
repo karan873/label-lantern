@@ -35,6 +35,8 @@ const workspace = document.querySelector(".workspace");
 const exampleSelect = document.querySelector("#example");
 const range = document.querySelector("#width-range");
 const number = document.querySelector("#width-number");
+const textWidthHint = document.querySelector("#text-width");
+const styleControls = document.querySelectorAll(".style-controls input, .style-controls select");
 const scrollHint = document.querySelector("#scroll-hint");
 const announcements = document.querySelector("#announcements");
 
@@ -51,9 +53,6 @@ const [original, translation] = panels;
 const tracks = document.querySelectorAll(".preview-track");
 const textRange = document.createRange();
 const inkContext = document.createElement("canvas").getContext("2d");
-const minWidth = Number(range.min);
-const maxWidth = Number(range.max);
-let width = Number(range.defaultValue);
 let previewFrame = 0;
 
 function hasVisibleInk(sample) {
@@ -71,6 +70,7 @@ function hasVisibleInk(sample) {
 function measurePreviews() {
   previewFrame = 0;
   const messages = [];
+  textWidthHint.textContent = `${original.ellipsis.clientWidth} px for text`;
 
   for (const panel of panels) {
     const lineHeight = parseFloat(getComputedStyle(panel.wrap).lineHeight);
@@ -82,11 +82,15 @@ function measurePreviews() {
     const textWidth = textRange.getBoundingClientRect().width;
     const availableWidth = panel.ellipsis.getBoundingClientRect().width;
     const isEmpty = textWidth === 0 && !hasVisibleInk(panel.ellipsis);
-    const truncated = textWidth > availableWidth;
+    // Scroll metrics round to whole pixels. Keep the range check for fractional clipping.
+    const truncated = panel.ellipsis.scrollWidth > panel.ellipsis.clientWidth || textWidth > availableWidth;
     const wrapOverflows = panel.wrap.scrollWidth > panel.wrap.clientWidth;
+    const wraps = !isEmpty && lines > 1;
 
-    panel.wrapStatus.textContent = isEmpty ? "Empty" : wrapOverflows ? `${lineCount} · Overflows` : lineCount;
-    panel.wrapStatus.toggleAttribute("data-overflows", wrapOverflows);
+    const warning = wrapOverflows ? " · Overflows" : wraps ? " · Wraps" : "";
+    panel.wrapStatus.textContent = isEmpty ? "Empty" : lineCount + warning;
+    panel.wrapStatus.toggleAttribute("data-wraps", wraps);
+    panel.wrapStatus.toggleAttribute("data-overflows", !isEmpty && wrapOverflows);
     panel.ellipsisStatus.textContent = isEmpty ? "Empty" : truncated ? "Truncated" : "Fits";
     if (isEmpty) {
       delete panel.ellipsisStatus.dataset.fit;
@@ -148,17 +152,36 @@ function loadExample(example) {
 }
 
 function setWidth(value) {
-  width = value;
   range.value = value;
   range.setAttribute("aria-valuetext", `${value} pixels`);
   workspace.style.setProperty("--label-width", `${value}px`);
   queueMeasurement();
 }
 
-function commitWidth() {
-  const entered = number.valueAsNumber;
-  setWidth(Number.isFinite(entered) ? Math.min(maxWidth, Math.max(minWidth, Math.round(entered))) : width);
-  number.value = width;
+// Allow partial entries while typing. On commit, clamp or restore the last valid value.
+function bindNumber(input, apply) {
+  let last = Number(input.defaultValue);
+  function update(value) {
+    last = value;
+    apply(value);
+  }
+  function commit() {
+    const value = input.valueAsNumber;
+    input.value = Number.isFinite(value) ? Math.min(input.max, Math.max(input.min, Math.round(value))) : last;
+    update(input.valueAsNumber);
+  }
+  input.addEventListener("input", () => {
+    if (input.value !== "" && input.validity.valid) update(input.valueAsNumber);
+  });
+  input.addEventListener("change", commit);
+  input.addEventListener("blur", commit);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") commit();
+  });
+  return (value) => {
+    input.value = value;
+    update(input.valueAsNumber);
+  };
 }
 
 examples.forEach((example, index) => {
@@ -184,28 +207,33 @@ for (const panel of panels) {
   });
 }
 
-range.addEventListener("input", () => {
-  setWidth(range.valueAsNumber);
-  number.value = width;
+const updateWidth = bindNumber(number, setWidth);
+range.addEventListener("input", () => updateWidth(range.valueAsNumber));
+
+const styleDefaults = Array.from(styleControls, (control) => {
+  function apply(value) {
+    workspace.style.setProperty(`--${control.id}`, value);
+    queueMeasurement();
+  }
+  if (control.type === "number") {
+    const setNumber = bindNumber(control, (value) => apply(`${value}px`));
+    return () => setNumber(control.defaultValue);
+  }
+  control.addEventListener("change", () => apply(control.value));
+  return () => {
+    control.selectedIndex = 0;
+    apply(control.value);
+  };
 });
 
-number.addEventListener("input", () => {
-  const entered = number.valueAsNumber;
-  if (Number.isInteger(entered) && entered >= minWidth && entered <= maxWidth) {
-    setWidth(entered);
-  }
-});
-number.addEventListener("change", commitWidth);
-number.addEventListener("blur", commitWidth);
-number.addEventListener("keydown", (event) => {
-  if (event.key === "Enter") {
-    commitWidth();
-  }
-});
+function resetStyle() {
+  styleDefaults.forEach((restore) => restore());
+}
 
+document.querySelector("#reset-style").addEventListener("click", resetStyle);
 window.addEventListener("resize", queueMeasurement);
 exampleSelect.value = "0";
 loadExample(examples[0]);
-setWidth(width);
-number.value = width;
+updateWidth(range.defaultValue);
+resetStyle();
 workspace.hidden = false;

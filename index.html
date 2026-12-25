@@ -34,7 +34,10 @@
 
         <div class="width-control">
           <div class="width-heading">
-            <label for="width-range">Box width</label>
+            <div class="width-label">
+              <label for="width-range">Box width</label>
+              <span id="text-width"></span>
+            </div>
             <div class="width-value">
               <label class="sr-only" for="width-number">Box width in pixels</label>
               <input id="width-number" type="number" min="80" max="400" step="1" value="176" inputmode="numeric" autocomplete="off">
@@ -43,6 +46,50 @@
           </div>
           <input id="width-range" type="range" min="80" max="400" step="1" value="176" aria-describedby="width-unit">
           <span class="sr-only" id="width-unit">Width in CSS pixels</span>
+        </div>
+
+        <div class="style-controls" role="group" aria-label="Style for both previews">
+          <div>
+            <label for="font-size">Font size (px)</label>
+            <input id="font-size" type="number" min="8" max="64" step="1" value="16" inputmode="numeric" autocomplete="off">
+          </div>
+          <div>
+            <label for="padding-x">Side padding (px)</label>
+            <input id="padding-x" type="number" min="0" max="32" step="1" value="10" inputmode="numeric" autocomplete="off">
+          </div>
+          <div>
+            <label for="padding-y">Vertical padding (px)</label>
+            <input id="padding-y" type="number" min="0" max="32" step="1" value="7" inputmode="numeric" autocomplete="off">
+          </div>
+          <button id="reset-style" type="button">Reset style</button>
+          <details class="advanced">
+            <summary>Advanced typography</summary>
+            <div class="font-controls">
+              <div>
+                <label for="font-family">Font family</label>
+                <select id="font-family" autocomplete="off">
+                  <option value="system-ui">System default</option>
+                  <option>Arial</option>
+                  <option>Georgia</option>
+                  <option>Nirmala UI</option>
+                  <option>Segoe UI</option>
+                  <option>Tahoma</option>
+                  <option>Times New Roman</option>
+                  <option>Verdana</option>
+                  <option value="monospace">Monospace</option>
+                </select>
+              </div>
+              <div>
+                <label for="font-weight">Font weight</label>
+                <select id="font-weight" autocomplete="off">
+                  <option value="400">Regular</option>
+                  <option value="500">Medium</option>
+                  <option value="600">Semibold</option>
+                  <option value="700">Bold</option>
+                </select>
+              </div>
+            </div>
+          </details>
         </div>
       </section>
 
