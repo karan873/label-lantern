@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare original and translated UI labels at the same width.">
+  <title>Label Lantern</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-content">
+      <p class="brand"><span class="brand-icon" aria-hidden="true"></span>Label Lantern</p>
+      <p class="offline"><span aria-hidden="true"></span>Private &amp; offline</p>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <h1>Compare UI labels</h1>
+      <p>See how a translation fits the same space as the original.</p>
+    </div>
+
+    <noscript><p class="notice">Enable JavaScript to edit labels and measure their layout.</p></noscript>
+    <div class="workspace" hidden>
+      <section class="settings" aria-label="Comparison settings">
+        <div class="example-control">
+          <label for="example">Example</label>
+          <select id="example">
+            <option value="custom" disabled>Custom labels</option>
+          </select>
+        </div>
+
+        <div class="width-control">
+          <div class="width-heading">
+            <label for="width-range">Box width</label>
+            <div class="width-value">
+              <label class="sr-only" for="width-number">Box width in pixels</label>
+              <input id="width-number" type="number" min="80" max="400" step="1" value="176" inputmode="numeric" autocomplete="off">
+              <span aria-hidden="true">px</span>
+            </div>
+          </div>
+          <input id="width-range" type="range" min="80" max="400" step="1" value="176" aria-describedby="width-unit">
+          <span class="sr-only" id="width-unit">Width in CSS pixels</span>
+        </div>
+      </section>
+
+      <p class="notice scroll-hint" id="scroll-hint" hidden>Scroll sideways within a preview to see the full box.</p>
+      <div class="comparisons">
+        <section class="label-card" aria-labelledby="original-heading" data-panel>
+          <div class="entry">
+            <div class="entry-heading">
+              <h2 id="original-heading"><label for="original-text">Original</label></h2>
+              <select class="direction" aria-label="Original text direction">
+                <option value="ltr">LTR</option>
+                <option value="rtl">RTL</option>
+              </select>
+            </div>
+            <input class="label-input" id="original-text" type="text" autocomplete="off" spellcheck="false">
+          </div>
+
+          <div class="preview">
+            <div class="preview-heading">
+              <h3 id="original-wrap-heading">Wrap</h3>
+              <span class="status" data-wrap-status></span>
+            </div>
+            <div class="preview-track" role="group" aria-labelledby="original-heading original-wrap-heading">
+              <div class="sample-box"><span class="sample sample-wrap"></span></div>
+            </div>
+          </div>
+
+          <div class="preview">
+            <div class="preview-heading">
+              <h3 id="original-ellipsis-heading">Single line with ellipsis</h3>
+              <span class="status" data-ellipsis-status></span>
+            </div>
+            <div class="preview-track" role="group" aria-labelledby="original-heading original-ellipsis-heading">
+              <div class="sample-box"><span class="sample sample-ellipsis"></span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="label-card" aria-labelledby="translation-heading" data-panel>
+          <div class="entry">
+            <div class="entry-heading">
+              <h2 id="translation-heading"><label for="translation-text">Translation</label></h2>
+              <select class="direction" aria-label="Translation text direction">
+                <option value="ltr">LTR</option>
+                <option value="rtl">RTL</option>
+              </select>
+            </div>
+            <input class="label-input" id="translation-text" type="text" autocomplete="off" spellcheck="false">
+          </div>
+
+          <div class="preview">
+            <div class="preview-heading">
+              <h3 id="translation-wrap-heading">Wrap</h3>
+              <span class="status" data-wrap-status></span>
+            </div>
+            <div class="preview-track" role="group" aria-labelledby="translation-heading translation-wrap-heading">
+              <div class="sample-box"><span class="sample sample-wrap"></span></div>
+            </div>
+          </div>
+
+          <div class="preview">
+            <div class="preview-heading">
+              <h3 id="translation-ellipsis-heading">Single line with ellipsis</h3>
+              <span class="status" data-ellipsis-status></span>
+            </div>
+            <div class="preview-track" role="group" aria-labelledby="translation-heading translation-ellipsis-heading">
+              <div class="sample-box"><span class="sample sample-ellipsis"></span></div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <p class="sr-only" role="status" id="announcements"></p>
+      <p class="workspace-note">Edits stay in this tab and reset on reload.</p>
+    </div>
+  </main>
+</body>
+</html>
