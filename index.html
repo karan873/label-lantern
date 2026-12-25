@@ -162,6 +162,12 @@
         </section>
       </div>
       <p class="sr-only" role="status" id="announcements"></p>
+      <div class="summary-actions">
+        <button type="button" id="copy-summary">Copy preview summary</button>
+        <p id="copy-status" role="status"></p>
+      </div>
+      <textarea id="summary-text" class="label-input" aria-label="Preview summary"
+        aria-describedby="copy-status" rows="10" readonly hidden spellcheck="false"></textarea>
       <p class="workspace-note">Edits stay in this tab and reset on reload.</p>
     </div>
   </main>
