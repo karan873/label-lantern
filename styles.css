@@ -495,3 +495,110 @@ select,
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Label Lantern: visual refinement (append after all existing rules) */
+
+:root {
+  --surface: #fff;
+  --border: #dcd4e8;
+  --muted: #564a6b;
+  --accent: #5a3a9c;
+  background: #f6f4f9;
+}
+
+/* Header: the amber from the lantern mark, used once as a rule */
+.site-header {
+  border-block-end: 2px solid #e5b35a;
+}
+
+/* Intro: smaller heading so the comparison starts higher */
+.intro {
+  margin-block-end: 1.25rem;
+}
+
+.intro h1 {
+  font-size: clamp(1.75rem, 4vw, 2.4rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.intro p {
+  margin-block-start: 0.35rem;
+  font-size: 1rem;
+}
+
+/* Settings: a ruled toolbar, so only the two comparisons read as panels */
+.settings {
+  border-width: 1px 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding-inline: 0;
+}
+
+.label-card {
+  border-radius: 0.625rem;
+  box-shadow: none;
+}
+
+/* Controls: firmer edges and one radius */
+select,
+.style-controls input,
+.label-input,
+.width-value {
+  border-color: #897ba3;
+  border-radius: 0.375rem;
+}
+
+#reset-style,
+#copy-summary {
+  border-radius: 0.375rem;
+}
+
+#reset-style {
+  border-color: #897ba3;
+  background: transparent;
+}
+
+#reset-style:hover {
+  background: #ebe5f5;
+}
+
+.direction,
+.label-input {
+  background-color: #fff;
+}
+
+.entry-heading h2 {
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+}
+
+.status {
+  border-radius: 0.25rem;
+}
+
+/*
+ * Preview surface: a ruler in 10px steps (longer every 50px).
+ * Zero lines up with the left edge of the sample box, and
+ * background-attachment: local keeps it aligned while scrolling.
+ */
+.preview-track {
+  border-color: var(--border);
+  border-radius: 0.375rem;
+  background-color: #f3f0f8;
+  background-image:
+    linear-gradient(90deg, #6e5b91 1px, transparent 1px),
+    repeating-linear-gradient(90deg, #a797c2 0 1px, transparent 1px 10px);
+  background-position: 0.75rem 0, 0.75rem 0;
+  background-size: 50px 9px, 50px 5px;
+  background-repeat: repeat-x;
+  background-attachment: local;
+}
+
+/* Colour and shadow only: border width and padding set the measured space */
+.sample-box {
+  border-color: #7c68a3;
+  border-radius: 0.25rem;
+  box-shadow: 0 2px 0 #36245b14;
+}
